@@ -1,0 +1,54 @@
+// SPDX-License-Identifier: GPL-3.0
+pragma solidity >=0.8.2 <0.9.0;
+
+import "@openzeppelin/contracts/token/ERC721/ERC721.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+
+contract BallenitaNFT is ERC721, Ownable {
+
+    uint256 private _nextTokenId;
+
+    struct Poster {
+        uint256 id;
+        string nombre;
+        uint256 level; //normal, plateado, dorado
+        uint256 rareza;
+    }
+
+    mapping(uint256 => Poster) private posters;
+
+    constructor() ERC721("Galeria de Ballenita FC", "BART") Ownable(msg.sender) {
+
+    }
+
+    function agregarPoster(address _to, string memory _nombre, uint256 _level, uint256 _rareza) public onlyOwner {
+        uint256 tokenId = ++_nextTokenId;
+        posters[tokenId] = Poster(tokenId, _nombre, _level, _rareza);
+        _safeMint(_to, tokenId);
+    }
+
+    function verPoster(uint256 _tokenId) public view returns (uint256 id, string memory nombre, uint256 level, uint256 rareza) {
+        require(ownerOf(_tokenId) != address(0), "El NFT no existe");
+        
+        Poster memory poster = posters[_tokenId];
+        return(poster.id, poster.nombre, poster.level, poster.rareza);
+    }
+
+    function verPosterDe(address propietario) public view returns (Poster[] memory) {
+        uint256 cantidad = balanceOf(propietario);
+
+        Poster[] memory resultado = new Poster[](cantidad);
+
+        uint256 contador = 0;
+
+        for(uint256 i=0; i < _nextTokenId; i++) {
+            if(_ownerOf(i) == propietario) {
+                resultado[contador] = posters[i];
+                contador++;
+            }
+        }
+
+        return resultado;
+    }
+
+}
